@@ -1,0 +1,20 @@
+profile_id: endlessflight-v2
+profile_version: 1.0.0
+description: Endless Flight profile with corpus-first continuity and non-blocking canon markers
+project_paths:
+  corpus:
+    - EndlessFlight/Version_2/lit/**/*.md
+    - EndlessFlight/Version_2/LifeIsStrange/**/*.md
+  canon_references:
+    - EndlessFlight/Version_2/Project_reviews/LITERARY_WORLD_CANON.instructions.md
+workflow_overrides:
+  canon_gate: disabled
+  continuity_priority: corpus_first
+required_scene_context:
+  - mission_year
+  - zone
+  - pov
+  - scene_goal
+decision_policy:
+  critical_conflict: requires_decision_note
+  canon_drift_only: pass_with_flag

@@ -1,0 +1,25 @@
+registry_version: 1.0.0
+released_on: 2026-05-31
+agents:
+  - id: draft-writer
+    contract: contracts/draft-writer.agent.md
+    version: 1.0.0
+  - id: continuity-reviewer
+    contract: contracts/continuity-reviewer.agent.md
+    version: 1.0.0
+  - id: timeline-checker
+    contract: contracts/timeline-checker.agent.md
+    version: 1.0.0
+  - id: style-editor
+    contract: contracts/style-editor.agent.md
+    version: 1.0.0
+  - id: lore-canon-marker
+    contract: contracts/lore-canon-marker.agent.md
+    version: 1.0.0
+  - id: production-tracker
+    contract: contracts/production-tracker.agent.md
+    version: 1.0.0
+profiles:
+  - id: endlessflight-v2
+    config: profiles/EndlessFlight/profile.yaml
+    compatible_registry: ">=1.0.0 <2.0.0"

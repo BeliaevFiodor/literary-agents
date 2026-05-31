@@ -24,6 +24,7 @@ Use these commands to start a clean working cycle.
 git clone <your-remote-url> literary-agents
 Set-Location literary-agents
 git checkout -b feature/scene-pass
+New-Item -ItemType Directory -Path work -Force | Out-Null
 Copy-Item templates/scene-card.template.md work/scene-card.md
 Copy-Item templates/continuity-report.template.md work/continuity-report.md
 Copy-Item templates/tracker-update.template.md work/tracker-update.md

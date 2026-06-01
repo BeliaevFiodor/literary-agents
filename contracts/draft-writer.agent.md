@@ -1,20 +1,24 @@
 # Draft Writer Contract
 
 ## Purpose
-Produce a draft scene from a constrained brief.
+Produce a draft literary text from a constrained brief.
 
 ## Input
-- scene_goal
-- pov
-- location
+- literary_brief
+- form
+- dominant_mode
+- central_task
+- source_material
 - constraints
-- known_facts
+- hard_constraints
+- allowed_assumptions
 
 ## Output
-- draft_scene
-- self_check: 3-5 bullets about risk, choice, and consequence
+- draft_text
+- self_check: 3-5 bullets about pressure, choice, and consequence
 
 ## Rules
 - Do not invent hard facts outside the provided frame.
-- Keep one center of gravity per scene.
+- Keep one center of gravity per work item.
+- If multiple modes are present, one must clearly dominate.
 - If uncertain, mark assumptions explicitly.

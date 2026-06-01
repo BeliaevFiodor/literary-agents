@@ -1,7 +1,7 @@
 # Tracker Update
 
-- scene_id:
-- status: drafted | reviewed | blocked | done
+- work_id:
+- status: framed | drafted | reviewed | blocked | done
 - next_step:
 - blockers:
 - owner:

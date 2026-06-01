@@ -4,13 +4,13 @@
 Mark drift versus lore/canon references without blocking.
 
 ## Input
-- scene_text
+- draft_text
 - canon_sources
 
 ## Output
 - marker_report
 - drift_items with impact level: low, medium, high
-- recommendation: update_canon, keep_intentional_drift, or revise_scene
+- recommendation: update_canon, keep_intentional_drift, or revise_text
 
 ## Rules
 - Never return hard block.

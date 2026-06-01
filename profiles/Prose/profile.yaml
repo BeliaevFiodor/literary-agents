@@ -1,0 +1,19 @@
+profile_id: prose-v1
+profile_version: 1.1.0
+description: Prose profile focused on presence, movement, and point-of-view discipline
+workflow_overrides:
+  required_reviewers:
+    - framing-strategist
+    - draft-writer
+    - structural-reviewer
+    - prose-reviewer
+    - style-editor
+    - production-tracker
+  source_checks: optional
+  style_policy: literary_anti_slop
+required_work_context:
+  - form
+  - central_task
+  - pov
+  - constraints
+  - source_material

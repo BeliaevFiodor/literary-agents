@@ -1,18 +1,27 @@
-# Orchestration Workflow
+# Literary Orchestration Workflow
 
 ## Standard pass
-1. Draft Writer creates scene draft.
-2. Continuity Reviewer and Timeline Checker run in parallel.
-3. Style Editor refines language and structure.
-4. Lore/Canon Marker reports reference drift.
-5. Production Tracker updates status and next steps.
+1. Framing Strategist prepares a literary brief before drafting starts.
+2. Draft Writer creates the first draft from that brief.
+3. Structural Reviewer and the form-specific reviewer run in parallel.
+4. Style Editor refines language, rhythm, and anti-slop issues.
+5. Continuity Reviewer and Timeline Checker run when the work item depends on corpus or chronology.
+6. Lore/Canon Marker reports reference drift when the profile enables canon checks.
+7. Production Tracker updates status and next steps.
 
 ## Gate policy
 - No strict canon gate.
-- Hard stop only for unresolved critical continuity conflicts.
+- Hard stop only for unresolved critical source conflicts or framing breaks.
 
-## Required artifacts per scene
-1. Scene Card
-2. Continuity Report
-3. Decision Note (required if critical_conflict exists)
-4. Tracker Update
+## Required artifacts per work item
+1. Literary Brief
+2. Review Note
+3. Continuity Report when source-sensitive review is enabled
+4. Decision Note (required if critical_conflict or framing_break exists)
+5. Tracker Update
+
+## Routing rules
+- Every work item must declare one dominant mode before drafting.
+- One secondary accent is allowed only if it strengthens the dominant mode.
+- Essay, poetry, and prose reviews are profile-driven, not mixed by default.
+- Continuity and canon checks are overlays, not mandatory for every text.

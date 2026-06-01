@@ -1,10 +1,11 @@
 # Continuity Reviewer Contract
 
 ## Purpose
-Check draft consistency against written corpus.
+Check draft consistency against written corpus or declared source facts.
 
 ## Input
-- draft_scene
+- draft_text
+- literary_brief
 - corpus_sources
 - accepted_facts
 
@@ -14,6 +15,7 @@ Check draft consistency against written corpus.
 - verdict: pass_with_notes or requires_decision
 
 ## Rules
-- Compare against written scenes first.
+- Compare against written source texts first.
+- Flag unsupported new hard facts separately from stylistic compression.
 - Label each finding as critical_conflict, soft_conflict, or no_conflict.
 - Provide exact source references for each conflict.

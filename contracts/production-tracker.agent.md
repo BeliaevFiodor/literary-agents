@@ -4,13 +4,14 @@
 Maintain current writing state and next actions.
 
 ## Input
-- scene_id
+- work_id
 - pipeline_reports
 - decisions
+- current_stage
 
 ## Output
 - tracker_update
-- status: drafted, reviewed, blocked, done
+- status: framed, drafted, reviewed, blocked, done
 - next_step
 - blockers
 

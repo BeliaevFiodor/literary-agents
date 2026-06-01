@@ -4,9 +4,10 @@
 Validate chronology and causal sequence.
 
 ## Input
-- draft_scene
+- draft_text
 - timeline_facts
 - event_dependencies
+- temporal_markers
 
 ## Output
 - timeline_report

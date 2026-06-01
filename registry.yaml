@@ -1,25 +1,49 @@
-registry_version: 1.0.0
-released_on: 2026-05-31
+registry_version: 1.1.0
+released_on: 2026-06-01
 agents:
+  - id: framing-strategist
+    contract: contracts/framing-strategist.agent.md
+    version: 1.1.0
   - id: draft-writer
     contract: contracts/draft-writer.agent.md
-    version: 1.0.0
+    version: 1.1.0
+  - id: structural-reviewer
+    contract: contracts/structural-reviewer.agent.md
+    version: 1.1.0
+  - id: essay-reviewer
+    contract: contracts/essay-reviewer.agent.md
+    version: 1.1.0
+  - id: poetry-reviewer
+    contract: contracts/poetry-reviewer.agent.md
+    version: 1.1.0
+  - id: prose-reviewer
+    contract: contracts/prose-reviewer.agent.md
+    version: 1.1.0
   - id: continuity-reviewer
     contract: contracts/continuity-reviewer.agent.md
-    version: 1.0.0
+    version: 1.1.0
   - id: timeline-checker
     contract: contracts/timeline-checker.agent.md
-    version: 1.0.0
+    version: 1.1.0
   - id: style-editor
     contract: contracts/style-editor.agent.md
-    version: 1.0.0
+    version: 1.1.0
   - id: lore-canon-marker
     contract: contracts/lore-canon-marker.agent.md
-    version: 1.0.0
+    version: 1.1.0
   - id: production-tracker
     contract: contracts/production-tracker.agent.md
-    version: 1.0.0
+    version: 1.1.0
 profiles:
+  - id: essay-v1
+    config: profiles/Essay/profile.yaml
+    compatible_registry: ">=1.1.0 <2.0.0"
+  - id: poetry-v1
+    config: profiles/Poetry/profile.yaml
+    compatible_registry: ">=1.1.0 <2.0.0"
+  - id: prose-v1
+    config: profiles/Prose/profile.yaml
+    compatible_registry: ">=1.1.0 <2.0.0"
   - id: endlessflight-v2
     config: profiles/EndlessFlight/profile.yaml
-    compatible_registry: ">=1.0.0 <2.0.0"
+    compatible_registry: ">=1.1.0 <2.0.0"

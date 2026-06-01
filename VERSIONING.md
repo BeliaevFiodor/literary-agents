@@ -18,4 +18,4 @@ SemVer is used for this registry.
 
 ## Rollback
 1. Checkout previous tag.
-2. Re-run reviewer agents only for scenes touched since rollback target.
+2. Re-run reviewer agents only for work items touched since rollback target.

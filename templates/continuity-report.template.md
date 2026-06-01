@@ -1,6 +1,6 @@
 # Continuity Report
 
-- scene_id:
+- work_id:
 - verdict: pass_with_notes | requires_decision
 
 ## Findings

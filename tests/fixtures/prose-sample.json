@@ -1,0 +1,9 @@
+{
+  "profile_id": "prose-v1",
+  "work_id": "prose-sample-001",
+  "form": "prose",
+  "central_task": "Сохранить внутреннее давление сцены без инфодампа и без выпадения из POV.",
+  "pov": "third_limited",
+  "constraints": "прошедшее время, плотный абзацный ритм",
+  "source_material": "Черновая сцена возвращения героя в дом после аварии."
+}

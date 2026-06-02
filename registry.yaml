@@ -34,6 +34,9 @@ agents:
   - id: production-tracker
     contract: contracts/production-tracker.agent.md
     version: 1.1.0
+  - id: chief-editor
+    contract: contracts/chief-editor.agent.md
+    version: 1.1.0
 profiles:
   - id: essay-v1
     config: profiles/Essay/profile.yaml

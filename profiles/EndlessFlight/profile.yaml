@@ -19,6 +19,7 @@ workflow_overrides:
     - continuity-reviewer
     - timeline-checker
     - lore-canon-marker
+    - chief-editor
     - production-tracker
 required_work_context:
   - form

@@ -8,6 +8,7 @@ workflow_overrides:
     - structural-reviewer
     - prose-reviewer
     - style-editor
+    - chief-editor
     - production-tracker
   source_checks: optional
   style_policy: literary_anti_slop

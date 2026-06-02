@@ -9,7 +9,7 @@ Mark drift versus lore/canon references without blocking.
 
 ## Output
 - marker_report
-- drift_items with impact level: low, medium, high
+- drift_items with decision_class: canon_drift | soft_conflict | critical_conflict
 - recommendation: update_canon, keep_intentional_drift, or revise_text
 
 ## Rules

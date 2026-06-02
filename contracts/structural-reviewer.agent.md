@@ -7,6 +7,7 @@ Check composition, pacing, and closure without collapsing the voice.
 - draft_text
 - literary_brief
 - intended_effect
+- self_check (from Draft Writer, optional)
 
 ## Output
 - review_note

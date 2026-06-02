@@ -3,11 +3,16 @@
 ## Standard pass
 1. Framing Strategist prepares a literary brief before drafting starts.
 2. Draft Writer creates the first draft from that brief.
-3. Structural Reviewer and the form-specific reviewer run in parallel.
-4. Style Editor refines language, rhythm, and anti-slop issues.
+3. Structural Reviewer and the form-specific reviewer run in parallel. If they conflict, Style Editor resolves before proceeding.
+4. Style Editor refines language, rhythm, and anti-slop issues. Runs only after structural findings are resolved.
 5. Continuity Reviewer and Timeline Checker run when the work item depends on corpus or chronology.
 6. Lore/Canon Marker reports reference drift when the profile enables canon checks.
 7. Production Tracker updates status and next steps.
+
+## Revision loop
+- If Structural Reviewer returns `revise_structure`, Draft Writer performs a targeted revision pass.
+- After revision, Structural Reviewer and the form-specific reviewer re-run before Style Editor.
+- Loop limit: 2 revision passes. On a third consecutive failure, Production Tracker sets status to `blocked`.
 
 ## Gate policy
 - No strict canon gate.

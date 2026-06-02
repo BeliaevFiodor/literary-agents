@@ -25,3 +25,7 @@ Version: 1.1.0
 - canon_drift never blocks publication by itself.
 - soft_conflict can pass with notes.
 - critical_conflict and framing_break require a Decision Note.
+
+## Decision Note ownership
+- Decision Note is written by Production Tracker.
+- It must be resolved before status advances past `blocked`.

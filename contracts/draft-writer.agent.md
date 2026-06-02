@@ -15,7 +15,7 @@ Produce a draft literary text from a constrained brief.
 
 ## Output
 - draft_text
-- self_check: 3-5 bullets about pressure, choice, and consequence
+- self_check: 3-5 bullets about pressure, choice, and consequence — forwarded to Structural Reviewer as input
 
 ## Rules
 - Do not invent hard facts outside the provided frame.

@@ -60,3 +60,15 @@ powershell -ExecutionPolicy Bypass -File scripts/validate.ps1
 ```
 
 The validator checks contract/profile path integrity, version consistency, reviewer references inside profiles, and a small set of fixture-based profile examples.
+
+## Interactive Review Run
+For ready texts, run the review pipeline and get a terminal report:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run-review.ps1 -InputPath <path-to-text> -ReviewMode poetry
+powershell -ExecutionPolicy Bypass -File scripts/run-review.ps1 -InputPath <path-to-text> -ReviewMode song
+```
+
+Mouse-first mode selection in VS Code is available through Tasks:
+- Run Task -> `Literary Review: Pick Mode`
+- Or use `Literary Review: Current File (Poetry)` / `Literary Review: Current File (Song)`

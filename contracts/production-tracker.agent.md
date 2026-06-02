@@ -5,9 +5,14 @@ Maintain current writing state and next actions.
 
 ## Input
 - work_id
-- pipeline_reports
-- decisions
 - current_stage
+- decisions
+- review_note (from Structural Reviewer and form-specific reviewer)
+- structural_findings
+- continuity_report (when enabled)
+- timeline_report (when enabled)
+- marker_report (when enabled)
+- style_notes
 
 ## Output
 - tracker_update

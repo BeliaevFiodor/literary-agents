@@ -6,7 +6,7 @@ Evaluate image system, sonic texture, rhythm, and line discipline.
 ## Input
 - draft_text
 - literary_brief
-- sound_targets
+- sound_targets (user-provided via profile required_work_context)
 
 ## Output
 - review_note

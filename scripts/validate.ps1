@@ -84,10 +84,40 @@ function Get-ProfileData {
     $lines = Get-Content -Path $ProfilePath
     $requiredWorkContext = @()
     $requiredReviewers = @()
+    $generationCount = $null
+    $shortlistCount = $null
+    $writingTemperatureMin = $null
+    $writingTemperatureMax = $null
+    $editorialTemperature = $null
     $captureContext = $false
     $captureReviewers = $false
 
     foreach ($line in $lines) {
+        if ($line -match '^\s*generation_count:\s*(.+)$') {
+            $generationCount = $Matches[1].Trim()
+            continue
+        }
+
+        if ($line -match '^\s*shortlist_count:\s*(.+)$') {
+            $shortlistCount = $Matches[1].Trim()
+            continue
+        }
+
+        if ($line -match '^\s*writing_temperature_min:\s*(.+)$') {
+            $writingTemperatureMin = $Matches[1].Trim()
+            continue
+        }
+
+        if ($line -match '^\s*writing_temperature_max:\s*(.+)$') {
+            $writingTemperatureMax = $Matches[1].Trim()
+            continue
+        }
+
+        if ($line -match '^\s*editorial_temperature:\s*(.+)$') {
+            $editorialTemperature = $Matches[1].Trim()
+            continue
+        }
+
         if ($line -match '^required_work_context:\s*$') {
             $captureContext = $true
             $captureReviewers = $false
@@ -126,7 +156,45 @@ function Get-ProfileData {
     return [pscustomobject]@{
         RequiredWorkContext = $requiredWorkContext
         RequiredReviewers = $requiredReviewers
+        GenerationCount = $generationCount
+        ShortlistCount = $shortlistCount
+        WritingTemperatureMin = $writingTemperatureMin
+        WritingTemperatureMax = $writingTemperatureMax
+        EditorialTemperature = $editorialTemperature
     }
+}
+
+function Get-PositiveIntegerField {
+    param(
+        [string]$Value,
+        [string]$FieldName,
+        [string]$ProfileId
+    )
+
+    Assert-True -Condition (-not [string]::IsNullOrWhiteSpace($Value)) -Message "Profile '$ProfileId' is missing required orchestration_v2 field '$FieldName'"
+
+    $parsed = 0
+    $isInteger = [int]::TryParse($Value, [ref]$parsed)
+    Assert-True -Condition $isInteger -Message "Profile '$ProfileId' field '$FieldName' must be an integer"
+    Assert-True -Condition ($parsed -gt 0) -Message "Profile '$ProfileId' field '$FieldName' must be greater than 0"
+
+    return $parsed
+}
+
+function Get-NumericField {
+    param(
+        [string]$Value,
+        [string]$FieldName,
+        [string]$ProfileId
+    )
+
+    Assert-True -Condition (-not [string]::IsNullOrWhiteSpace($Value)) -Message "Profile '$ProfileId' is missing required orchestration_v2 field '$FieldName'"
+
+    $parsed = 0.0
+    $isNumber = [double]::TryParse($Value, [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$parsed)
+    Assert-True -Condition $isNumber -Message "Profile '$ProfileId' field '$FieldName' must be numeric"
+
+    return $parsed
 }
 
 function Test-FixtureAgainstProfile {
@@ -188,6 +256,15 @@ foreach ($profileEntry in $registryData.Profiles.GetEnumerator()) {
 
     $profileData = Get-ProfileData -ProfilePath $resolvedPath
     Assert-True -Condition ($profileData.RequiredWorkContext.Count -gt 0) -Message "Profile '$($profileEntry.Key)' has no required_work_context"
+
+    $generationCount = Get-PositiveIntegerField -Value $profileData.GenerationCount -FieldName 'generation_count' -ProfileId $profileEntry.Key
+    $shortlistCount = Get-PositiveIntegerField -Value $profileData.ShortlistCount -FieldName 'shortlist_count' -ProfileId $profileEntry.Key
+    $writingTemperatureMin = Get-NumericField -Value $profileData.WritingTemperatureMin -FieldName 'writing_temperature_min' -ProfileId $profileEntry.Key
+    $writingTemperatureMax = Get-NumericField -Value $profileData.WritingTemperatureMax -FieldName 'writing_temperature_max' -ProfileId $profileEntry.Key
+    $editorialTemperature = Get-NumericField -Value $profileData.EditorialTemperature -FieldName 'editorial_temperature' -ProfileId $profileEntry.Key
+
+    Assert-True -Condition ($shortlistCount -le $generationCount) -Message "Profile '$($profileEntry.Key)' invalid orchestration_v2 values: shortlist_count ($shortlistCount) must not exceed generation_count ($generationCount)"
+    Assert-True -Condition ($writingTemperatureMin -le $writingTemperatureMax) -Message "Profile '$($profileEntry.Key)' invalid orchestration_v2 values: writing_temperature_min ($writingTemperatureMin) must not exceed writing_temperature_max ($writingTemperatureMax)"
 
     foreach ($reviewer in $profileData.RequiredReviewers) {
         Assert-True -Condition ($registryData.AgentIds -contains $reviewer) -Message "Profile '$($profileEntry.Key)' references unknown reviewer '$reviewer'"

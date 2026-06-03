@@ -12,6 +12,12 @@ workflow_overrides:
     - production-tracker
   source_checks: optional
   style_policy: literary_anti_slop
+orchestration_v2:
+  generation_count: 4
+  shortlist_count: 2
+  writing_temperature_min: 0.7
+  writing_temperature_max: 1.0
+  editorial_temperature: 0.2
 required_work_context:
   - form
   - central_task

@@ -21,6 +21,12 @@ workflow_overrides:
     - lore-canon-marker
     - chief-editor
     - production-tracker
+orchestration_v2:
+  generation_count: 4
+  shortlist_count: 2
+  writing_temperature_min: 0.7
+  writing_temperature_max: 1.0
+  editorial_temperature: 0.2
 required_work_context:
   - form
   - mission_year

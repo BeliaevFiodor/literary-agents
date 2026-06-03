@@ -26,6 +26,63 @@
 4. Decision Note (required if critical_conflict or framing_break exists)
 5. Tracker Update
 
+## Orchestration V2 config contract (iterative generation)
+Each profile MUST define `orchestration_v2` with:
+- `generation_count` (integer, required, > 0)
+- `shortlist_count` (integer, required, > 0, must be `<= generation_count`)
+- `writing_temperature_min` (number, required)
+- `writing_temperature_max` (number, required, must be `>= writing_temperature_min`)
+- `editorial_temperature` (number, required)
+
+Example:
+```yaml
+orchestration_v2:
+  generation_count: 4
+  shortlist_count: 2
+  writing_temperature_min: 0.7
+  writing_temperature_max: 1.0
+  editorial_temperature: 0.2
+```
+
+## Orchestration V2 artifact contract
+Downstream iterative tickets consume one run artifact with this required structure:
+
+```yaml
+run_summary:
+  run_id: string
+  profile_id: string
+  generation_count: integer
+  shortlist_count: integer
+  writing_temperature_min: number
+  writing_temperature_max: number
+  editorial_temperature: number
+  generated_at: string   # ISO 8601
+
+variants:                # required, length == generation_count
+  - variant_id: string
+    index: integer
+    writing_temperature: number
+    output_text: string
+    token_count: integer
+    metadata:            # run-time metadata for traceability
+      model: string
+      seed: string
+
+ranking_table:           # required, includes all variants
+  - variant_id: string
+    rank: integer
+    score: number
+    rationale: string
+
+shortlist:               # required, length == shortlist_count
+  - variant_id: string
+    rank: integer
+    selected: true
+
+rejection_reasons:       # required; map every non-shortlisted variant_id -> reason
+  <variant_id>: string
+```
+
 ## Routing rules
 - Every work item must declare one dominant mode before drafting.
 - One secondary accent is allowed only if it strengthens the dominant mode.

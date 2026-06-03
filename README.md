@@ -60,6 +60,9 @@ powershell -ExecutionPolicy Bypass -File scripts/validate.ps1
 ```
 
 The validator checks contract/profile path integrity, version consistency, reviewer references inside profiles, and a small set of fixture-based profile examples.
+It also validates required `orchestration_v2` config fields and invalid combinations (for example `shortlist_count > generation_count`).
+
+Orchestration V2 config and artifact contracts are documented in `orchestration.workflow.md`.
 
 ## Interactive Review Run
 For ready texts, run the review pipeline and get a terminal report:

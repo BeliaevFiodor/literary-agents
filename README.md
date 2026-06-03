@@ -75,3 +75,14 @@ powershell -ExecutionPolicy Bypass -File scripts/run-review.ps1 -InputPath <path
 Mouse-first mode selection in VS Code is available through Tasks:
 - Run Task -> `Literary Review: Pick Mode`
 - Or use `Literary Review: Current File (Poetry)` / `Literary Review: Current File (Song)`
+
+## Iterative writer generation artifacts
+Generate per-run draft writer variants using profile `orchestration_v2` settings:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run-writer-generation.ps1 `
+  -InputPath tests/fixtures/essay-sample.json `
+  -OutputDir work/variants
+```
+
+This produces exactly `generation_count` artifacts (`variant-*.json`) with a deterministic linear sweep from `writing_temperature_min` to `writing_temperature_max`, and per-variant metadata (`run_id`, `variant_id`, `writing_temperature`, timestamp/model info).

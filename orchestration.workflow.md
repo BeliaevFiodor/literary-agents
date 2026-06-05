@@ -38,6 +38,23 @@ Legacy fields remain valid and map 1:1:
 - `writing_temperature_max` -> `generation_temperature_max`
 - `editorial_temperature` -> `review_temperature`
 
+### Optional model routing config
+Profiles may define model routing per stage in profile config files.
+
+```yaml
+model_routing:
+  default_model: GPT-4.1 mini
+  stage_models:
+    draft-writer: GPT-4.1 mini
+    structural-reviewer: GPT-4.1 mini
+```
+
+Rules:
+- `stage_models` keys are agent ids from `registry.yaml`.
+- If `model_routing` is omitted, runtime falls back to `GPT-4.1 mini`.
+- If `model_routing` exists, `default_model` is required.
+- Any stage not listed in `stage_models` uses `default_model`.
+
 ### Semantic artifact contract
 Downstream iterative tickets consume one run artifact with this required structure:
 

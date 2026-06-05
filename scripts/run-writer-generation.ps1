@@ -5,12 +5,13 @@ param(
     [string]$OutputDir,
     [string]$RegistryPath,
     [string]$RunId,
-    [string]$Model = 'draft-writer',
+    [string]$Model,
     [string]$Seed = 'default',
     [string]$GeneratedAt
 )
 
 $ErrorActionPreference = 'Stop'
+$GlobalDefaultModel = 'GPT-4.1 mini'
 
 function Assert-True {
     param(
@@ -114,6 +115,83 @@ function Get-ProfileOrchestration {
     return $result
 }
 
+function Get-ProfileModelRouting {
+    param([string]$ProfilePath)
+
+    $lines = Get-Content -Path $ProfilePath
+    $result = [ordered]@{
+        default_model = $null
+        stage_models = @{}
+    }
+
+    $inModelRouting = $false
+    $inStageModels = $false
+
+    foreach ($line in $lines) {
+        if ($line -match '^model_routing:\s*$') {
+            $inModelRouting = $true
+            $inStageModels = $false
+            continue
+        }
+
+        if (-not $inModelRouting) {
+            continue
+        }
+
+        if ($line -match '^\S') {
+            break
+        }
+
+        if ($line -match '^\s{2}default_model:\s*(.+)$') {
+            $result.default_model = $Matches[1].Trim()
+            continue
+        }
+
+        if ($line -match '^\s{2}stage_models:\s*$') {
+            $inStageModels = $true
+            continue
+        }
+
+        if ($inStageModels -and $line -match '^\s{4}([a-z0-9-]+):\s*(.+)$') {
+            $result.stage_models[$Matches[1].Trim()] = $Matches[2].Trim()
+            continue
+        }
+
+        if ($line -match '^\s{2}[A-Za-z_]+:\s*.*$' -and $line -notmatch '^\s{2}(default_model|stage_models):') {
+            $inStageModels = $false
+        }
+    }
+
+    return $result
+}
+
+function Resolve-ModelForStage {
+    param(
+        [string]$ExplicitModel,
+        [hashtable]$StageModels,
+        [string]$DefaultModel,
+        [string]$StageId,
+        [string]$FallbackModel
+    )
+
+    if (-not [string]::IsNullOrWhiteSpace($ExplicitModel)) {
+        return $ExplicitModel.Trim()
+    }
+
+    if ($null -ne $StageModels -and $StageModels.ContainsKey($StageId)) {
+        $stageModel = [string]$StageModels[$StageId]
+        if (-not [string]::IsNullOrWhiteSpace($stageModel)) {
+            return $stageModel.Trim()
+        }
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($DefaultModel)) {
+        return $DefaultModel.Trim()
+    }
+
+    return $FallbackModel
+}
+
 function Get-WritingTemperature {
     param(
         [int]$Index,
@@ -147,6 +225,8 @@ Assert-True -Condition $profiles.ContainsKey($input.profile_id) -Message "Unknow
 
 $profilePath = Join-Path $repoRoot $profiles[$input.profile_id]
 $orchestration = Get-ProfileOrchestration -ProfilePath $profilePath
+$modelRouting = Get-ProfileModelRouting -ProfilePath $profilePath
+$resolvedModel = Resolve-ModelForStage -ExplicitModel $Model -StageModels $modelRouting.stage_models -DefaultModel $modelRouting.default_model -StageId 'draft-writer' -FallbackModel $GlobalDefaultModel
 
 if ([string]::IsNullOrWhiteSpace($GeneratedAt)) {
     $GeneratedAt = [DateTime]::UtcNow.ToString('o')
@@ -177,7 +257,7 @@ for ($index = 0; $index -lt $orchestration.candidate_count; $index++) {
         token_count = $tokenCount
         metadata = [ordered]@{
             timestamp = $GeneratedAt
-            model = $Model
+            model = $resolvedModel
             seed = $Seed
         }
     }

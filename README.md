@@ -65,6 +65,7 @@ powershell -ExecutionPolicy Bypass -File scripts/validate.ps1
 
 The validator checks contract/profile path integrity, version consistency, reviewer references inside profiles, and a small set of fixture-based profile examples.
 It validates semantic `orchestration_v2` fields and legacy aliases (for example `selection_count <= candidate_count` and compatibility with `shortlist_count <= generation_count`).
+It also validates optional `model_routing` stage ids against registry agent ids.
 
 Orchestration V2 config and artifact contracts are documented in `orchestration.workflow.md`.
 Backward-compatible field mapping and migration notes are documented in `orchestration.v2.mapping.md`.
@@ -91,3 +92,4 @@ powershell -ExecutionPolicy Bypass -File scripts/run-writer-generation.ps1 `
 ```
 
 This produces exactly `candidate_count` artifacts (`variant-*.json`) with a deterministic linear sweep from `generation_temperature_min` to `generation_temperature_max`, and per-variant metadata (`run_id`, `variant_id`, `writing_temperature`, timestamp/model info). Legacy profile aliases (`generation_count`, `writing_temperature_min`, `writing_temperature_max`) remain supported.
+When `-Model` is not provided, writer generation resolves model from profile `model_routing` (`draft-writer` -> `default_model`) and falls back to `GPT-4.1 mini` if `model_routing` is missing.

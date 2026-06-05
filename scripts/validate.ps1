@@ -96,6 +96,10 @@ function Get-ProfileData {
     $reviewTemperature = $null
     $captureContext = $false
     $captureReviewers = $false
+    $modelRoutingDeclared = $false
+    $defaultModel = $null
+    $stageModels = @{}
+    $captureStageModels = $false
 
     foreach ($line in $lines) {
         if ($line -match '^\s*generation_count:\s*(.+)$') {
@@ -148,6 +152,31 @@ function Get-ProfileData {
             continue
         }
 
+        if ($line -match '^model_routing:\s*$') {
+            $modelRoutingDeclared = $true
+            $captureStageModels = $false
+            continue
+        }
+
+        if ($modelRoutingDeclared -and $line -match '^\s{2}default_model:\s*(.+)$') {
+            $defaultModel = $Matches[1].Trim()
+            continue
+        }
+
+        if ($modelRoutingDeclared -and $line -match '^\s{2}stage_models:\s*$') {
+            $captureStageModels = $true
+            continue
+        }
+
+        if ($captureStageModels -and $line -match '^\s{4}([a-z0-9-]+):\s*(.+)$') {
+            $stageModels[$Matches[1].Trim()] = $Matches[2].Trim()
+            continue
+        }
+
+        if ($modelRoutingDeclared -and $line -match '^\S' -and $line -notmatch '^model_routing:\s*$') {
+            $captureStageModels = $false
+        }
+
         if ($line -match '^required_work_context:\s*$') {
             $captureContext = $true
             $captureReviewers = $false
@@ -191,6 +220,9 @@ function Get-ProfileData {
         WritingTemperatureMin = if (-not [string]::IsNullOrWhiteSpace($generationTemperatureMin)) { $generationTemperatureMin } else { $writingTemperatureMin }
         WritingTemperatureMax = if (-not [string]::IsNullOrWhiteSpace($generationTemperatureMax)) { $generationTemperatureMax } else { $writingTemperatureMax }
         EditorialTemperature = if (-not [string]::IsNullOrWhiteSpace($reviewTemperature)) { $reviewTemperature } else { $editorialTemperature }
+        ModelRoutingDeclared = $modelRoutingDeclared
+        DefaultModel = $defaultModel
+        StageModels = $stageModels
     }
 }
 
@@ -260,6 +292,7 @@ $registryPath = Join-Path $repoRoot 'registry.yaml'
 $agentsPath = Join-Path $repoRoot 'AGENTS.md'
 $changelogPath = Join-Path $repoRoot 'CHANGELOG.md'
 $fixturesPath = Join-Path $repoRoot 'tests\fixtures'
+$powershellExe = if (Get-Command pwsh -ErrorAction SilentlyContinue) { 'pwsh' } else { 'powershell' }
 
 Assert-True -Condition (Test-Path $registryPath) -Message 'registry.yaml not found'
 Assert-True -Condition (Test-Path $agentsPath) -Message 'AGENTS.md not found'
@@ -299,6 +332,16 @@ foreach ($profileEntry in $registryData.Profiles.GetEnumerator()) {
     foreach ($reviewer in $profileData.RequiredReviewers) {
         Assert-True -Condition ($registryData.AgentIds -contains $reviewer) -Message "Profile '$($profileEntry.Key)' references unknown reviewer '$reviewer'"
     }
+
+    if ($profileData.ModelRoutingDeclared) {
+        Assert-True -Condition (-not [string]::IsNullOrWhiteSpace($profileData.DefaultModel)) -Message "Profile '$($profileEntry.Key)' declares model_routing but is missing default_model"
+    }
+
+    foreach ($stageAgent in $profileData.StageModels.Keys) {
+        Assert-True -Condition ($registryData.AgentIds -contains $stageAgent) -Message "Profile '$($profileEntry.Key)' model_routing references unknown stage agent '$stageAgent'"
+        $stageModel = [string]$profileData.StageModels[$stageAgent]
+        Assert-True -Condition (-not [string]::IsNullOrWhiteSpace($stageModel)) -Message "Profile '$($profileEntry.Key)' model_routing stage '$stageAgent' must have a non-empty model"
+    }
 }
 
 $fixtures = Get-ChildItem -Path $fixturesPath -Filter '*.json' | Sort-Object Name
@@ -310,7 +353,7 @@ foreach ($fixture in $fixtures) {
 
 $writerGenerationTestPath = Join-Path $repoRoot 'tests\run-writer-generation.test.ps1'
 Assert-True -Condition (Test-Path $writerGenerationTestPath) -Message 'Missing writer generation test script'
-pwsh -File $writerGenerationTestPath | Out-Null
+& $powershellExe -File $writerGenerationTestPath | Out-Null
 
 Write-Host "Validation passed for literary-agents $($registryData.Version)" -ForegroundColor Green
 Write-Host "Checked $($registryData.ContractPaths.Count) contracts, $($registryData.Profiles.Count) profiles, and $($fixtures.Count) fixtures." -ForegroundColor Green

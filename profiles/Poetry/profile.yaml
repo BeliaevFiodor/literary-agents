@@ -18,6 +18,9 @@ orchestration_v2:
   writing_temperature_min: 0.7
   writing_temperature_max: 1.0
   editorial_temperature: 0.2
+model_routing:
+  default_model: GPT-4.1 mini
+  stage_models: {}
 required_work_context:
   - form
   - central_task

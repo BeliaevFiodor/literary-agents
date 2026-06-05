@@ -17,6 +17,10 @@ $inputPath = Join-Path $repoRoot 'tests/fixtures/essay-sample.json'
 $tempBase = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString('N'))
 $firstOutput = Join-Path $tempBase 'first'
 $secondOutput = Join-Path $tempBase 'second'
+$semanticOutput = Join-Path $tempBase 'semantic'
+$semanticProfilePath = Join-Path $repoRoot 'semantic-profile.tmp.yaml'
+$semanticRegistryPath = Join-Path $repoRoot 'semantic-registry.tmp.yaml'
+$semanticInputPath = Join-Path $tempBase 'semantic-input.json'
 
 $generatedAt = '2026-01-01T00:00:00.0000000Z'
 $runId = 'test-run-001'
@@ -27,11 +31,40 @@ try {
     pwsh -File $scriptPath -InputPath $inputPath -OutputDir $firstOutput -GeneratedAt $generatedAt -RunId $runId -Model $model -Seed $seed | Out-Null
     pwsh -File $scriptPath -InputPath $inputPath -OutputDir $secondOutput -GeneratedAt $generatedAt -RunId $runId -Model $model -Seed $seed | Out-Null
 
+    @(
+        'profile_id: semantic-test-v1',
+        'orchestration_v2:',
+        '  candidate_count: 3',
+        '  selection_count: 1',
+        '  generation_temperature_min: 0.1',
+        '  generation_temperature_max: 0.5',
+        '  review_temperature: 0.2'
+    ) | Set-Content -Path $semanticProfilePath -Encoding UTF8
+
+    @(
+        'registry_version: 1.1.0',
+        'profiles:',
+        '  - id: semantic-test-v1',
+        '    config: semantic-profile.tmp.yaml'
+    ) | Set-Content -Path $semanticRegistryPath -Encoding UTF8
+
+    @(
+        '{',
+        '  "profile_id": "semantic-test-v1",',
+        '  "work_id": "semantic-work",',
+        '  "central_task": "Verify semantic orchestration aliases"',
+        '}'
+    ) | Set-Content -Path $semanticInputPath -Encoding UTF8
+
+    pwsh -File $scriptPath -InputPath $semanticInputPath -OutputDir $semanticOutput -RegistryPath $semanticRegistryPath -GeneratedAt $generatedAt -RunId 'semantic-run-001' -Model $model -Seed $seed | Out-Null
+
     $firstFiles = @(Get-ChildItem -Path $firstOutput -Filter 'variant-*.json' | Sort-Object Name)
     $secondFiles = @(Get-ChildItem -Path $secondOutput -Filter 'variant-*.json' | Sort-Object Name)
 
     Assert-True -Condition ($firstFiles.Count -eq 4) -Message "Expected 4 artifacts, got $($firstFiles.Count)"
     Assert-True -Condition ($secondFiles.Count -eq 4) -Message "Expected 4 artifacts, got $($secondFiles.Count)"
+    $semanticFiles = @(Get-ChildItem -Path $semanticOutput -Filter 'variant-*.json' | Sort-Object Name)
+    Assert-True -Condition ($semanticFiles.Count -eq 3) -Message "Expected 3 semantic artifacts, got $($semanticFiles.Count)"
 
     $expectedTemps = @(0.7, 0.8, 0.9, 1.0)
     for ($i = 0; $i -lt $firstFiles.Count; $i++) {
@@ -47,10 +80,22 @@ try {
         Assert-True -Condition ($firstVariant.writing_temperature -eq $secondVariant.writing_temperature) -Message "temperature sweep is not deterministic for variant $i"
     }
 
+    $semanticExpectedTemps = @(0.1, 0.3, 0.5)
+    for ($i = 0; $i -lt $semanticFiles.Count; $i++) {
+        $semanticVariant = Get-Content -Raw -Path $semanticFiles[$i].FullName | ConvertFrom-Json
+        Assert-True -Condition ([math]::Abs([double]$semanticVariant.writing_temperature - $semanticExpectedTemps[$i]) -lt 0.000001) -Message "semantic variant $i temperature mismatch"
+    }
+
     Write-Host 'run-writer-generation.test.ps1 passed' -ForegroundColor Green
 }
 finally {
     if (Test-Path $tempBase) {
         Remove-Item -Path $tempBase -Recurse -Force
+    }
+    if (Test-Path $semanticProfilePath) {
+        Remove-Item -Path $semanticProfilePath -Force
+    }
+    if (Test-Path $semanticRegistryPath) {
+        Remove-Item -Path $semanticRegistryPath -Force
     }
 }

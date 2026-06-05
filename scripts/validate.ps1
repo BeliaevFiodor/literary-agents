@@ -85,10 +85,15 @@ function Get-ProfileData {
     $requiredWorkContext = @()
     $requiredReviewers = @()
     $generationCount = $null
+    $candidateCount = $null
     $shortlistCount = $null
+    $selectionCount = $null
     $writingTemperatureMin = $null
+    $generationTemperatureMin = $null
     $writingTemperatureMax = $null
+    $generationTemperatureMax = $null
     $editorialTemperature = $null
+    $reviewTemperature = $null
     $captureContext = $false
     $captureReviewers = $false
 
@@ -98,8 +103,18 @@ function Get-ProfileData {
             continue
         }
 
+        if ($line -match '^\s*candidate_count:\s*(.+)$') {
+            $candidateCount = $Matches[1].Trim()
+            continue
+        }
+
         if ($line -match '^\s*shortlist_count:\s*(.+)$') {
             $shortlistCount = $Matches[1].Trim()
+            continue
+        }
+
+        if ($line -match '^\s*selection_count:\s*(.+)$') {
+            $selectionCount = $Matches[1].Trim()
             continue
         }
 
@@ -108,13 +123,28 @@ function Get-ProfileData {
             continue
         }
 
+        if ($line -match '^\s*generation_temperature_min:\s*(.+)$') {
+            $generationTemperatureMin = $Matches[1].Trim()
+            continue
+        }
+
         if ($line -match '^\s*writing_temperature_max:\s*(.+)$') {
             $writingTemperatureMax = $Matches[1].Trim()
             continue
         }
 
+        if ($line -match '^\s*generation_temperature_max:\s*(.+)$') {
+            $generationTemperatureMax = $Matches[1].Trim()
+            continue
+        }
+
         if ($line -match '^\s*editorial_temperature:\s*(.+)$') {
             $editorialTemperature = $Matches[1].Trim()
+            continue
+        }
+
+        if ($line -match '^\s*review_temperature:\s*(.+)$') {
+            $reviewTemperature = $Matches[1].Trim()
             continue
         }
 
@@ -156,11 +186,11 @@ function Get-ProfileData {
     return [pscustomobject]@{
         RequiredWorkContext = $requiredWorkContext
         RequiredReviewers = $requiredReviewers
-        GenerationCount = $generationCount
-        ShortlistCount = $shortlistCount
-        WritingTemperatureMin = $writingTemperatureMin
-        WritingTemperatureMax = $writingTemperatureMax
-        EditorialTemperature = $editorialTemperature
+        GenerationCount = if (-not [string]::IsNullOrWhiteSpace($candidateCount)) { $candidateCount } else { $generationCount }
+        ShortlistCount = if (-not [string]::IsNullOrWhiteSpace($selectionCount)) { $selectionCount } else { $shortlistCount }
+        WritingTemperatureMin = if (-not [string]::IsNullOrWhiteSpace($generationTemperatureMin)) { $generationTemperatureMin } else { $writingTemperatureMin }
+        WritingTemperatureMax = if (-not [string]::IsNullOrWhiteSpace($generationTemperatureMax)) { $generationTemperatureMax } else { $writingTemperatureMax }
+        EditorialTemperature = if (-not [string]::IsNullOrWhiteSpace($reviewTemperature)) { $reviewTemperature } else { $editorialTemperature }
     }
 }
 
@@ -257,14 +287,14 @@ foreach ($profileEntry in $registryData.Profiles.GetEnumerator()) {
     $profileData = Get-ProfileData -ProfilePath $resolvedPath
     Assert-True -Condition ($profileData.RequiredWorkContext.Count -gt 0) -Message "Profile '$($profileEntry.Key)' has no required_work_context"
 
-    $generationCount = Get-PositiveIntegerField -Value $profileData.GenerationCount -FieldName 'generation_count' -ProfileId $profileEntry.Key
-    $shortlistCount = Get-PositiveIntegerField -Value $profileData.ShortlistCount -FieldName 'shortlist_count' -ProfileId $profileEntry.Key
-    $writingTemperatureMin = Get-NumericField -Value $profileData.WritingTemperatureMin -FieldName 'writing_temperature_min' -ProfileId $profileEntry.Key
-    $writingTemperatureMax = Get-NumericField -Value $profileData.WritingTemperatureMax -FieldName 'writing_temperature_max' -ProfileId $profileEntry.Key
-    $editorialTemperature = Get-NumericField -Value $profileData.EditorialTemperature -FieldName 'editorial_temperature' -ProfileId $profileEntry.Key
+    $generationCount = Get-PositiveIntegerField -Value $profileData.GenerationCount -FieldName 'candidate_count (legacy alias: generation_count)' -ProfileId $profileEntry.Key
+    $shortlistCount = Get-PositiveIntegerField -Value $profileData.ShortlistCount -FieldName 'selection_count (legacy alias: shortlist_count)' -ProfileId $profileEntry.Key
+    $writingTemperatureMin = Get-NumericField -Value $profileData.WritingTemperatureMin -FieldName 'generation_temperature_min (legacy alias: writing_temperature_min)' -ProfileId $profileEntry.Key
+    $writingTemperatureMax = Get-NumericField -Value $profileData.WritingTemperatureMax -FieldName 'generation_temperature_max (legacy alias: writing_temperature_max)' -ProfileId $profileEntry.Key
+    $editorialTemperature = Get-NumericField -Value $profileData.EditorialTemperature -FieldName 'review_temperature (legacy alias: editorial_temperature)' -ProfileId $profileEntry.Key
 
-    Assert-True -Condition ($shortlistCount -le $generationCount) -Message "Profile '$($profileEntry.Key)' invalid orchestration_v2 values: shortlist_count ($shortlistCount) must not exceed generation_count ($generationCount)"
-    Assert-True -Condition ($writingTemperatureMin -le $writingTemperatureMax) -Message "Profile '$($profileEntry.Key)' invalid orchestration_v2 values: writing_temperature_min ($writingTemperatureMin) must not exceed writing_temperature_max ($writingTemperatureMax)"
+    Assert-True -Condition ($shortlistCount -le $generationCount) -Message "Profile '$($profileEntry.Key)' invalid orchestration_v2 values: selection_count ($shortlistCount) must not exceed candidate_count ($generationCount)"
+    Assert-True -Condition ($writingTemperatureMin -le $writingTemperatureMax) -Message "Profile '$($profileEntry.Key)' invalid orchestration_v2 values: generation_temperature_min ($writingTemperatureMin) must not exceed generation_temperature_max ($writingTemperatureMax)"
 
     foreach ($reviewer in $profileData.RequiredReviewers) {
         Assert-True -Condition ($registryData.AgentIds -contains $reviewer) -Message "Profile '$($profileEntry.Key)' references unknown reviewer '$reviewer'"

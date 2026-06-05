@@ -63,32 +63,53 @@ function Get-ProfileOrchestration {
 
     $lines = Get-Content -Path $ProfilePath
     $result = [ordered]@{
-        generation_count = $null
-        writing_temperature_min = $null
-        writing_temperature_max = $null
+        candidate_count = $null
+        generation_temperature_min = $null
+        generation_temperature_max = $null
     }
 
     foreach ($line in $lines) {
         if ($line -match '^\s*generation_count:\s*(.+)$') {
-            $result.generation_count = [int]::Parse($Matches[1].Trim(), [System.Globalization.CultureInfo]::InvariantCulture)
+            if ($null -eq $result.candidate_count) {
+                $result.candidate_count = [int]::Parse($Matches[1].Trim(), [System.Globalization.CultureInfo]::InvariantCulture)
+            }
+            continue
+        }
+
+        if ($line -match '^\s*candidate_count:\s*(.+)$') {
+            $result.candidate_count = [int]::Parse($Matches[1].Trim(), [System.Globalization.CultureInfo]::InvariantCulture)
             continue
         }
 
         if ($line -match '^\s*writing_temperature_min:\s*(.+)$') {
-            $result.writing_temperature_min = [decimal]::Parse($Matches[1].Trim(), [System.Globalization.CultureInfo]::InvariantCulture)
+            if ($null -eq $result.generation_temperature_min) {
+                $result.generation_temperature_min = [decimal]::Parse($Matches[1].Trim(), [System.Globalization.CultureInfo]::InvariantCulture)
+            }
+            continue
+        }
+
+        if ($line -match '^\s*generation_temperature_min:\s*(.+)$') {
+            $result.generation_temperature_min = [decimal]::Parse($Matches[1].Trim(), [System.Globalization.CultureInfo]::InvariantCulture)
             continue
         }
 
         if ($line -match '^\s*writing_temperature_max:\s*(.+)$') {
-            $result.writing_temperature_max = [decimal]::Parse($Matches[1].Trim(), [System.Globalization.CultureInfo]::InvariantCulture)
+            if ($null -eq $result.generation_temperature_max) {
+                $result.generation_temperature_max = [decimal]::Parse($Matches[1].Trim(), [System.Globalization.CultureInfo]::InvariantCulture)
+            }
+            continue
+        }
+
+        if ($line -match '^\s*generation_temperature_max:\s*(.+)$') {
+            $result.generation_temperature_max = [decimal]::Parse($Matches[1].Trim(), [System.Globalization.CultureInfo]::InvariantCulture)
             continue
         }
     }
 
-    Assert-True -Condition ($result.generation_count -gt 0) -Message "Invalid generation_count in profile '$ProfilePath'"
-    Assert-True -Condition ($null -ne $result.writing_temperature_min) -Message "Missing writing_temperature_min in profile '$ProfilePath'"
-    Assert-True -Condition ($null -ne $result.writing_temperature_max) -Message "Missing writing_temperature_max in profile '$ProfilePath'"
-    Assert-True -Condition ($result.writing_temperature_max -ge $result.writing_temperature_min) -Message "writing_temperature_max must be >= writing_temperature_min in '$ProfilePath'"
+    Assert-True -Condition ($result.candidate_count -gt 0) -Message "Invalid candidate_count (legacy alias: generation_count) in profile '$ProfilePath'"
+    Assert-True -Condition ($null -ne $result.generation_temperature_min) -Message "Missing generation_temperature_min (legacy alias: writing_temperature_min) in profile '$ProfilePath'"
+    Assert-True -Condition ($null -ne $result.generation_temperature_max) -Message "Missing generation_temperature_max (legacy alias: writing_temperature_max) in profile '$ProfilePath'"
+    Assert-True -Condition ($result.generation_temperature_max -ge $result.generation_temperature_min) -Message "generation_temperature_max must be >= generation_temperature_min in '$ProfilePath'"
 
     return $result
 }
@@ -140,8 +161,8 @@ $null = New-Item -ItemType Directory -Path $OutputDir -Force
 $resolvedOutputDir = Resolve-Path -Path $OutputDir -ErrorAction Stop
 
 $variants = @()
-for ($index = 0; $index -lt $orchestration.generation_count; $index++) {
-    $temperature = Get-WritingTemperature -Index $index -GenerationCount $orchestration.generation_count -Minimum $orchestration.writing_temperature_min -Maximum $orchestration.writing_temperature_max
+for ($index = 0; $index -lt $orchestration.candidate_count; $index++) {
+    $temperature = Get-WritingTemperature -Index $index -GenerationCount $orchestration.candidate_count -Minimum $orchestration.generation_temperature_min -Maximum $orchestration.generation_temperature_max
     $variantId = "$RunId-variant-$('{0:d2}' -f ($index + 1))"
 
     $outputText = "[generated draft variant {0} | temp={1}] {2}" -f ($index + 1), ([string]::Format([System.Globalization.CultureInfo]::InvariantCulture, '{0:0.####}', $temperature)), ([string]$input.central_task)

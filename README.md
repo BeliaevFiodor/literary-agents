@@ -2,6 +2,8 @@
 
 Reusable orchestration for literary writing assistants across multiple projects.
 
+Core orchestration contracts are domain-neutral; literary workflows are provided as profile overlays.
+
 ## Goals
 - Support essays, poems, prose, fragments, and hybrid literary work.
 - Keep continuity aligned with written corpus when source-sensitive work needs it.
@@ -52,6 +54,8 @@ Copy-Item templates/tracker-update.template.md work/tracker-update.md
 5. Style review: remove anti-patterns without flattening the voice.
 6. Source review: run continuity, timeline, and canon checks only when the project profile needs them.
 
+See `orchestration.workflow.md` for explicit Core (semantic) vs Profile (domain-specific) structure.
+
 ## Validation
 Run the lightweight registry checks from PowerShell:
 
@@ -60,9 +64,10 @@ powershell -ExecutionPolicy Bypass -File scripts/validate.ps1
 ```
 
 The validator checks contract/profile path integrity, version consistency, reviewer references inside profiles, and a small set of fixture-based profile examples.
-It also validates required `orchestration_v2` config fields and invalid combinations (for example `shortlist_count > generation_count`).
+It validates semantic `orchestration_v2` fields and legacy aliases (for example `selection_count <= candidate_count` and compatibility with `shortlist_count <= generation_count`).
 
 Orchestration V2 config and artifact contracts are documented in `orchestration.workflow.md`.
+Backward-compatible field mapping and migration notes are documented in `orchestration.v2.mapping.md`.
 
 ## Interactive Review Run
 For ready texts, run the review pipeline and get a terminal report:
@@ -85,4 +90,4 @@ powershell -ExecutionPolicy Bypass -File scripts/run-writer-generation.ps1 `
   -OutputDir work/variants
 ```
 
-This produces exactly `generation_count` artifacts (`variant-*.json`) with a deterministic linear sweep from `writing_temperature_min` to `writing_temperature_max`, and per-variant metadata (`run_id`, `variant_id`, `writing_temperature`, timestamp/model info).
+This produces exactly `candidate_count` artifacts (`variant-*.json`) with a deterministic linear sweep from `generation_temperature_min` to `generation_temperature_max`, and per-variant metadata (`run_id`, `variant_id`, `writing_temperature`, timestamp/model info). Legacy profile aliases (`generation_count`, `writing_temperature_min`, `writing_temperature_max`) remain supported.

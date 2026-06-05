@@ -278,5 +278,9 @@ foreach ($fixture in $fixtures) {
     Test-FixtureAgainstProfile -FixturePath $fixture.FullName -RegistryProfiles $registryData.Profiles -RepoRoot $repoRoot -AgentIds $registryData.AgentIds
 }
 
+$writerGenerationTestPath = Join-Path $repoRoot 'tests\run-writer-generation.test.ps1'
+Assert-True -Condition (Test-Path $writerGenerationTestPath) -Message 'Missing writer generation test script'
+pwsh -File $writerGenerationTestPath | Out-Null
+
 Write-Host "Validation passed for literary-agents $($registryData.Version)" -ForegroundColor Green
 Write-Host "Checked $($registryData.ContractPaths.Count) contracts, $($registryData.Profiles.Count) profiles, and $($fixtures.Count) fixtures." -ForegroundColor Green
